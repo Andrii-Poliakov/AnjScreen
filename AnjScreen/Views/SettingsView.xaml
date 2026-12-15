@@ -1,0 +1,241 @@
+<Window x:Class="AnjScreen.Views.SettingsView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:controls="clr-namespace:AnjScreen.Controls"
+        xmlns:vm="clr-namespace:AnjScreen.ViewModels"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=vm:SettingsViewModel}"
+        Title="Settings — AnjScreen" Background="{DynamicResource WindowSurfaceBrush}" Foreground="{DynamicResource PanelForegroundBrush}" FontSize="{StaticResource DialogBodyFontSize}"
+        Width="{StaticResource SettingsWindowWidth}" Height="{StaticResource SettingsWindowHeight}"
+        MinWidth="{StaticResource SettingsMinWidth}" MinHeight="{StaticResource SettingsMinHeight}"
+        WindowStartupLocation="CenterScreen" Icon="/AnjScreen;component/Resources/AppIcon.ico">
+
+    <DockPanel Margin="{StaticResource WindowContentPadding}">
+
+        <!-- OK / Apply / Cancel -->
+        <DockPanel DockPanel.Dock="Bottom" Margin="{StaticResource DialogButtonsMargin}">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Content="OK" Style="{StaticResource PrimaryDialogButtonStyle}" Command="{Binding OkCommand}" IsDefault="True" />
+                <Button Content="Cancel" Style="{StaticResource DialogButtonStyle}" Command="{Binding CancelCommand}" IsCancel="True" />
+                <Button Content="_Apply" Style="{StaticResource DialogButtonStyle}" Command="{Binding ApplyCommand}" />
+            </StackPanel>
+            <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" VerticalAlignment="Center">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding StatusIsError}" Value="True">
+                                <Setter Property="Foreground" Value="{DynamicResource StatusErrorBrush}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </DockPanel>
+
+        <TabControl Style="{StaticResource PanelTabsStyle}">
+            <!-- ===== General ===== -->
+            <TabItem Header="General">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="{StaticResource WindowContentPadding}">
+                        <TextBlock Text="Startup and notifications" Style="{StaticResource FormSectionHeaderStyle}" />
+                        <CheckBox Content="Start AnjScreen when I sign in to Windows" IsChecked="{Binding StartWithWindows}"
+                                  Margin="{StaticResource FormRowMargin}" />
+                        <CheckBox Content="Show a notification when a capture is saved" IsChecked="{Binding NotifyOnSave}"
+                                  Margin="{StaticResource FormRowMargin}" />
+                        <TextBlock Text="Appearance" Style="{StaticResource FormSectionHeaderStyle}" Margin="{StaticResource ColorTabContentPadding}" />
+                        <DockPanel Style="{StaticResource FormRowStyle}">
+                            <TextBlock Text="Theme" Style="{StaticResource FormLabelStyle}" />
+                            <ComboBox ItemsSource="{Binding Themes}" DisplayMemberPath="Name" SelectedValuePath="Value"
+                                      SelectedValue="{Binding Theme}" HorizontalAlignment="Left" MinWidth="{StaticResource FormComboMinWidth}"
+                                      AutomationProperties.Name="Theme" />
+                        </DockPanel>
+                        <TextBlock Style="{StaticResource FormHintStyle}"
+                                   Text="Choose System to follow the Windows app theme." />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ===== Capture ===== -->
+            <TabItem Header="Capture">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="{StaticResource WindowContentPadding}">
+                        <TextBlock Text="History folder" Style="{StaticResource FormSectionHeaderStyle}" />
+                        <TextBlock Style="{StaticResource FormHintStyle}" Margin="{StaticResource FormRowMargin}"
+                                   Text="Every capture is saved here as a PNG. The editable copy is kept in a hidden .anjscreen folder inside it. A new folder is used for new captures; captures already open keep saving where they are." />
+                        <DockPanel Margin="{StaticResource FormTightRowMargin}">
+                            <Button DockPanel.Dock="Right" Content="Open" Style="{StaticResource InlineButtonStyle}" Command="{Binding OpenFolderCommand}" />
+                            <Button DockPanel.Dock="Right" Content="Browse…" Style="{StaticResource InlineButtonStyle}" Command="{Binding BrowseFolderCommand}" />
+                            <TextBox Text="{Binding CaptureFolder, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ValidatedTextBoxStyle}"
+                                     Tag="{Binding HasFolderError}" AutomationProperties.Name="History folder" />
+                        </DockPanel>
+                        <DockPanel Margin="{StaticResource FormSectionMargin}">
+                            <Button DockPanel.Dock="Right" Content="Use default" Command="{Binding ResetFolderCommand}" />
+                            <TextBlock Text="{Binding FolderError}" Style="{StaticResource FormErrorStyle}" />
+                        </DockPanel>
+
+                        <TextBlock Text="Region capture" Style="{StaticResource FormSectionHeaderStyle}" />
+                        <CheckBox Content="Show a magnifier while selecting a region" IsChecked="{Binding ShowMagnifier}"
+                                  Margin="{StaticResource FormSectionMargin}" />
+
+                        <TextBlock Text="Save as" Style="{StaticResource FormSectionHeaderStyle}" />
+                        <DockPanel Style="{StaticResource FormRowStyle}">
+                            <TextBlock Text="Default format" Style="{StaticResource FormLabelStyle}" />
+                            <ComboBox ItemsSource="{Binding ImageFormats}" DisplayMemberPath="Name" SelectedValuePath="Value"
+                                      SelectedValue="{Binding SaveAsFormat}" HorizontalAlignment="Left" MinWidth="{StaticResource FormComboMinWidth}"
+                                      AutomationProperties.Name="Default Save As format" />
+                        </DockPanel>
+                        <DockPanel Style="{StaticResource FormRowStyle}" IsEnabled="{Binding IsJpeg}">
+                            <TextBlock Text="JPG quality" Style="{StaticResource FormLabelStyle}" />
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding JpegQuality, StringFormat={}{0:0}}" Width="{StaticResource ValueLabelWidth}"
+                                       TextAlignment="Right" VerticalAlignment="Center" />
+                            <Slider Minimum="10" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True"
+                                    Value="{Binding JpegQuality}" VerticalAlignment="Center" AutomationProperties.Name="JPG quality" />
+                        </DockPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ===== Shortcuts ===== -->
+            <TabItem Header="Shortcuts">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="{StaticResource WindowContentPadding}">
+                        <TextBlock Style="{StaticResource FormHintStyle}" Margin="{StaticResource FormSectionMargin}"
+                                   Text="Click a box and press the keys. Backspace clears it. Shortcuts work from any app; while this window is open they are paused so you can record them." />
+                        <ItemsControl ItemsSource="{Binding Hotkeys}" IsTabStop="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:HotkeySettingViewModel}">
+                                    <StackPanel Margin="{StaticResource FormRowMargin}">
+                                        <DockPanel>
+                                            <TextBlock Text="{Binding Label}" Style="{StaticResource FormLabelStyle}" />
+                                            <Button DockPanel.Dock="Right" Content="Default" Style="{StaticResource InlineButtonStyle}"
+                                                    Command="{Binding ResetToDefaultCommand}" ToolTip="{Binding DefaultHotkey}" />
+                                            <Button DockPanel.Dock="Right" Content="Clear" Style="{StaticResource InlineButtonStyle}"
+                                                    Command="{Binding ClearCommand}" />
+                                            <controls:HotkeyBox Hotkey="{Binding Hotkey}" Style="{StaticResource ValidatedTextBoxStyle}"
+                                                                Tag="{Binding HasError}" AutomationProperties.Name="{Binding Label}" />
+                                        </DockPanel>
+                                        <TextBlock Text="{Binding Error}" Style="{StaticResource FormErrorStyle}"
+                                                   Margin="{StaticResource HotkeyErrorMargin}"
+                                                   Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Style="{StaticResource FormHintStyle}" Margin="{StaticResource FormTightRowMargin}"
+                                   Text="PrtScn shows “In use by another app”, or does nothing? Another screenshot tool may have it, or Windows may give it to the Snipping Tool (“Use the Print screen key to open screen capture”). Turn that off in Windows, or choose another shortcut here." />
+                        <Button Content="Open Windows keyboard settings" Style="{StaticResource InlineButtonStyle}" Margin="0"
+                                HorizontalAlignment="Left" Command="{Binding OpenKeyboardSettingsCommand}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ===== Annotations ===== -->
+            <TabItem Header="Annotations">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="{StaticResource WindowContentPadding}">
+                        <TextBlock Style="{StaticResource FormHintStyle}" Margin="{StaticResource FormSectionMargin}"
+                                   Text="Starting style for new captures. You can still change it on the toolbar for each capture." />
+                        <DockPanel Style="{StaticResource FormRowStyle}">
+                            <TextBlock Text="Color" Style="{StaticResource FormLabelStyle}" />
+                            <Border Style="{StaticResource SmallColorPreviewStyle}" VerticalAlignment="Center"
+                                    Background="{Binding AnnotationColor, Converter={StaticResource RgbColorToBrush}}"
+                                    ToolTip="{Binding AnnotationColor}" />
+                            <Button Content="More…" Style="{StaticResource InlineButtonStyle}" Command="{Binding ChooseAnnotationColorCommand}"
+                                    DockPanel.Dock="Right" VerticalAlignment="Center" />
+                            <ItemsControl ItemsSource="{Binding PresetColors}" Margin="{StaticResource InlineGap}" VerticalAlignment="Center">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Style="{StaticResource FormSwatchButtonStyle}" ToolTip="{Binding}"
+                                                Command="{Binding DataContext.SetAnnotationColorCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                CommandParameter="{Binding}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </DockPanel>
+                        <DockPanel Style="{StaticResource FormRowStyle}">
+                            <TextBlock Text="Line thickness" Style="{StaticResource FormLabelStyle}" />
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding AnnotationThickness, StringFormat={}{0:0} px}" Width="{StaticResource ValueLabelWidth}"
+                                       TextAlignment="Right" VerticalAlignment="Center" />
+                            <Slider Minimum="1" Maximum="20" TickFrequency="1" IsSnapToTickEnabled="True"
+                                    Value="{Binding AnnotationThickness}" VerticalAlignment="Center" AutomationProperties.Name="Line thickness" />
+                        </DockPanel>
+                        <DockPanel Style="{StaticResource FormRowStyle}">
+                            <TextBlock Text="Text size" Style="{StaticResource FormLabelStyle}" />
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding FontSize, StringFormat={}{0:0} px}" Width="{StaticResource ValueLabelWidth}"
+                                       TextAlignment="Right" VerticalAlignment="Center" />
+                            <Slider Minimum="8" Maximum="72" TickFrequency="1" IsSnapToTickEnabled="True"
+                                    Value="{Binding FontSize}" VerticalAlignment="Center" AutomationProperties.Name="Text size" />
+                        </DockPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ===== Color picker ===== -->
+            <TabItem Header="Color picker">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="{StaticResource WindowContentPadding}">
+                        <CheckBox Content="Copy the color as soon as I pick it" IsChecked="{Binding AutoCopyPickedColor}"
+                                  Margin="{StaticResource FormRowMargin}" />
+                        <DockPanel Style="{StaticResource FormRowStyle}">
+                            <TextBlock Text="Copy format" Style="{StaticResource FormLabelStyle}" />
+                            <ComboBox ItemsSource="{Binding CopyFormats}" DisplayMemberPath="Name" SelectedValuePath="Value"
+                                      SelectedValue="{Binding ColorCopyFormat}" AutomationProperties.Name="Copy format" />
+                        </DockPanel>
+                        <TextBlock Style="{StaticResource FormHintStyle}" Margin="{StaticResource FormSectionMargin}"
+                                   Text="Used for automatic copies and the Copy action on a shade." />
+
+                        <TextBlock Text="Copy buttons in the color window" Style="{StaticResource FormSectionHeaderStyle}" />
+                        <ItemsControl ItemsSource="{Binding VisibleFormatChoices}" IsTabStop="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:ColorFormatChoiceViewModel}">
+                                    <CheckBox HorizontalContentAlignment="Stretch" VerticalContentAlignment="Center"
+                                              Padding="{StaticResource InlineGap}" Margin="{StaticResource FormTightRowMargin}"
+                                              IsChecked="{Binding IsVisible}" AutomationProperties.Name="{Binding Name, StringFormat='Show {0} copy button'}">
+                                        <DockPanel>
+                                            <TextBlock Text="{Binding Name}" Width="{StaticResource CopyFormatNameWidth}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Example}" FontFamily="Consolas" TextWrapping="Wrap" />
+                                                <TextBlock Text="{Binding Description}" Style="{StaticResource FormHintInlineStyle}" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </CheckBox>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="Choose at least one copy button." Style="{StaticResource FormErrorStyle}"
+                                   Visibility="{Binding HasNoVisibleFormats, Converter={StaticResource BoolToVisibility}}" />
+                        <TextBlock Style="{StaticResource FormHintStyle}" Margin="{StaticResource FormSectionMargin}"
+                                   Text="Examples are for #3366CC." />
+
+                        <TextBlock Text="Recent colors and shades" Style="{StaticResource FormSectionHeaderStyle}" />
+                        <DockPanel Style="{StaticResource FormRowStyle}">
+                            <TextBlock Text="Recent colors to keep" Style="{StaticResource FormLabelStyle}" />
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding ColorHistoryLimit, StringFormat={}{0:0}}" Width="{StaticResource ValueLabelWidth}"
+                                       TextAlignment="Right" VerticalAlignment="Center" />
+                            <Slider Minimum="0" Maximum="{Binding MaxColorHistoryLimit}" TickFrequency="1" IsSnapToTickEnabled="True"
+                                    Value="{Binding ColorHistoryLimit}" VerticalAlignment="Center" AutomationProperties.Name="Recent colors to keep" />
+                        </DockPanel>
+                        <TextBlock Style="{StaticResource FormHintStyle}" Margin="{StaticResource FormRowMargin}"
+                                   Text="Colors you pick, copy or choose are added. 0 turns the list off; lowering the number removes the oldest colors." />
+                        <DockPanel Style="{StaticResource FormRowStyle}">
+                            <TextBlock Text="Colors in each shades row" Style="{StaticResource FormLabelStyle}" />
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding ShadeCount, StringFormat={}{0:0}}" Width="{StaticResource ValueLabelWidth}"
+                                       TextAlignment="Right" VerticalAlignment="Center" />
+                            <Slider Minimum="{Binding MinShadeCount}" Maximum="{Binding MaxShadeCount}" TickFrequency="1" IsSnapToTickEnabled="True"
+                                    Value="{Binding ShadeCount}" VerticalAlignment="Center" AutomationProperties.Name="Colors in each shades row" />
+                        </DockPanel>
+                        <TextBlock Style="{StaticResource FormHintStyle}"
+                                   Text="Each row runs from the edited color to black, to white, or to a color you choose, both ends included." />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>

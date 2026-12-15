@@ -1,0 +1,28 @@
+<Window x:Class="AnjScreen.Views.SaveErrorView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:AnjScreen.ViewModels"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=vm:SaveErrorViewModel}"
+        Title="Not saved — AnjScreen" Background="{DynamicResource WindowSurfaceBrush}" Foreground="{DynamicResource PanelForegroundBrush}" FontSize="{StaticResource DialogBodyFontSize}"
+        Width="{StaticResource ToastWindowWidth}" SizeToContent="Height" ResizeMode="NoResize"
+        Topmost="True" ShowActivated="False" ShowInTaskbar="True"
+        Icon="/AnjScreen;component/Resources/AppIcon.ico">
+
+    <Border Style="{StaticResource SurfaceCardStyle}" Margin="{StaticResource CardPadding}">
+        <StackPanel>
+            <TextBlock Text="{Binding Heading}" Style="{StaticResource FormSectionHeaderStyle}" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Margin="{StaticResource FormRowMargin}" Foreground="{DynamicResource StatusErrorBrush}" />
+            <TextBlock Style="{StaticResource FormHintStyle}" TextWrapping="Wrap" Margin="{StaticResource FormRowMargin}"
+                       Text="Your capture is available to copy while AnjScreen is open. Retry or choose another folder to save it." />
+            <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" Margin="{StaticResource FormTightRowMargin}" />
+            <WrapPanel HorizontalAlignment="Right" Margin="{StaticResource DialogButtonsMargin}">
+                <Button Content="Close" Style="{StaticResource InlineButtonStyle}" Command="{Binding DismissCommand}" IsCancel="True" />
+                <Button Content="_Choose another folder…" Style="{StaticResource InlineButtonStyle}" Command="{Binding ChooseFolderCommand}" />
+                <Button Content="_Retry" Style="{StaticResource PrimaryDialogButtonStyle}" Command="{Binding RetryCommand}" IsDefault="True" />
+            </WrapPanel>
+        </StackPanel>
+    </Border>
+</Window>

@@ -1,0 +1,35 @@
+<Window x:Class="AnjScreen.Views.ColorPickerOverlayView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:controls="clr-namespace:AnjScreen.Controls"
+        xmlns:vm="clr-namespace:AnjScreen.ViewModels"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=vm:ColorPickerOverlayViewModel}"
+        Title="AnjScreen color picker"
+        WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="False" Topmost="True"
+        ShowActivated="False" WindowStartupLocation="Manual"
+        Background="{StaticResource OverlayFallbackBackgroundBrush}"
+        Cursor="Cross" UseLayoutRounding="True" SnapsToDevicePixels="True">
+
+    <Window.InputBindings>
+        <KeyBinding Key="Escape" Command="{Binding CancelCommand}" />
+        <KeyBinding Key="Return" Command="{Binding PickCommand}" />
+        <KeyBinding Key="Space" Command="{Binding PickCommand}" />
+        <KeyBinding Key="Left" Command="{Binding NudgeCommand}" CommandParameter="-1,0" />
+        <KeyBinding Key="Right" Command="{Binding NudgeCommand}" CommandParameter="1,0" />
+        <KeyBinding Key="Up" Command="{Binding NudgeCommand}" CommandParameter="0,-1" />
+        <KeyBinding Key="Down" Command="{Binding NudgeCommand}" CommandParameter="0,1" />
+        <KeyBinding Gesture="Shift+Left" Command="{Binding NudgeCommand}" CommandParameter="-10,0" />
+        <KeyBinding Gesture="Shift+Right" Command="{Binding NudgeCommand}" CommandParameter="10,0" />
+        <KeyBinding Gesture="Shift+Up" Command="{Binding NudgeCommand}" CommandParameter="0,-10" />
+        <KeyBinding Gesture="Shift+Down" Command="{Binding NudgeCommand}" CommandParameter="0,10" />
+    </Window.InputBindings>
+
+    <Canvas x:Name="Surface" ClipToBounds="True">
+        <!-- The frozen desktop slice for this monitor, undimmed, 1 image pixel per physical pixel -->
+        <Image x:Name="Frozen" Stretch="Fill" RenderOptions.BitmapScalingMode="NearestNeighbor" IsHitTestVisible="False" />
+        <controls:PixelLoupe x:Name="Loupe" IsHitTestVisible="False" Visibility="Collapsed" />
+    </Canvas>
+</Window>

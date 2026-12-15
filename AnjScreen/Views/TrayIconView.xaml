@@ -1,0 +1,70 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:tb="clr-namespace:H.NotifyIcon;assembly=H.NotifyIcon.Wpf"
+                    xmlns:vm="clr-namespace:AnjScreen.ViewModels">
+
+    <!--
+        Tray menu. Not shared: TrayService makes a fresh one after a theme change, because a menu that is
+        not open is outside every window and keeps the colors it was created with.
+    -->
+    <ContextMenu x:Key="TrayMenu" x:Shared="False">
+        <MenuItem Header="Capture _region" Command="{Binding CaptureRegionCommand}" InputGestureText="{Binding CaptureRegionGesture}" FontWeight="SemiBold">
+            <MenuItem.Icon><Path Style="{StaticResource TrayGlyphStyle}" Data="{StaticResource IconCrop}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="Capture _full screen" Command="{Binding CaptureFullScreenCommand}" InputGestureText="{Binding CaptureFullScreenGesture}">
+            <MenuItem.Icon><Path Style="{StaticResource TrayGlyphStyle}" Data="{StaticResource IconRectangle}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="_Pick screen color" Command="{Binding PickColorCommand}" InputGestureText="{Binding PickColorGesture}">
+            <MenuItem.Icon><Path Style="{StaticResource TrayGlyphStyle}" Data="{StaticResource IconMoreColors}" /></MenuItem.Icon>
+        </MenuItem>
+        <Separator />
+        <MenuItem Header="Recent captures" ItemsSource="{Binding Recent}" IsEnabled="{Binding HasRecent}">
+            <MenuItem.ItemContainerStyle>
+                <Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
+                    <Setter Property="Header" Value="{Binding}" />
+                    <Setter Property="HeaderTemplate">
+                        <Setter.Value>
+                            <!-- A small preview, then when it was taken and its size. -->
+                            <DataTemplate DataType="{x:Type vm:RecentCaptureViewModel}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Border Style="{StaticResource RecentThumbnailFrameStyle}">
+                                        <Image Source="{Binding Thumbnail}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+                                    </Border>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Title}" />
+                                        <TextBlock Text="{Binding SizeText}" Style="{StaticResource FormHintStyle}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </DataTemplate>
+                        </Setter.Value>
+                    </Setter>
+                    <Setter Property="AutomationProperties.Name" Value="{Binding Title}" />
+                    <Setter Property="Command" Value="{Binding OpenCommand}" />
+                    <Setter Property="CommandParameter" Value="{Binding Entry}" />
+                </Style>
+            </MenuItem.ItemContainerStyle>
+        </MenuItem>
+        <MenuItem Header="_History…" Command="{Binding OpenHistoryCommand}">
+            <MenuItem.Icon><Path Style="{StaticResource TrayGlyphStyle}" Data="{StaticResource IconHistory}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="_Open capture…" Command="{Binding OpenCaptureCommand}">
+            <MenuItem.Icon><Path Style="{StaticResource TrayGlyphStyle}" Data="{StaticResource IconFolder}" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="Open capture _folder" Command="{Binding OpenCaptureFolderCommand}" />
+        <Separator />
+        <MenuItem Header="_Settings…" Command="{Binding OpenSettingsCommand}" />
+        <MenuItem Header="E_xit" Command="{Binding ExitCommand}" />
+    </ContextMenu>
+
+    <!--
+        Notification-area icon. DataContext: TrayViewModel (set by TrayService, which also attaches TrayMenu).
+        Left or right click opens the menu. A left click waits the Windows double-click time first, so that a
+        double-click can start a capture instead of opening the menu.
+    -->
+    <tb:TaskbarIcon x:Key="TrayIcon"
+                    IconSource="/AnjScreen;component/Resources/AppIcon.ico"
+                    ToolTipText="{Binding ToolTipText}"
+                    DoubleClickCommand="{Binding CaptureRegionCommand}"
+                    NoLeftClickDelay="False"
+                    MenuActivation="LeftOrRightClick" />
+</ResourceDictionary>

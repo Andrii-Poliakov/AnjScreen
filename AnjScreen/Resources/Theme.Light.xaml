@@ -1,0 +1,37 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Light palette for AnjScreen's own panels. Same keys as Theme.Dark.xaml. -->
+    <Color x:Key="PanelBackgroundColor">#FFFCFDFD</Color>
+    <SolidColorBrush x:Key="PanelBackgroundBrush" Color="{StaticResource PanelBackgroundColor}" />
+    <Color x:Key="PanelBorderColor">#FFD3DEDE</Color>
+    <SolidColorBrush x:Key="PanelBorderBrush" Color="{StaticResource PanelBorderColor}" />
+    <Color x:Key="PanelForegroundColor">#FF182D32</Color>
+    <SolidColorBrush x:Key="PanelForegroundBrush" Color="{StaticResource PanelForegroundColor}" />
+    <SolidColorBrush x:Key="PanelSecondaryForegroundBrush" Color="#FF4E6469" />
+    <Color x:Key="PanelSeparatorColor">#FFD3DEDE</Color>
+    <SolidColorBrush x:Key="PanelSeparatorBrush" Color="{StaticResource PanelSeparatorColor}" />
+    <Color x:Key="ButtonHoverColor">#FFE3EEED</Color>
+    <SolidColorBrush x:Key="ButtonHoverBrush" Color="{StaticResource ButtonHoverColor}" />
+    <SolidColorBrush x:Key="ButtonPressedBrush" Color="#FFCDDEDD" />
+    <SolidColorBrush x:Key="ButtonCheckedBrush" Color="#FF09685F" />
+    <SolidColorBrush x:Key="ButtonCheckedForegroundBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="ButtonDisabledForegroundBrush" Color="#661F2328" />
+    <SolidColorBrush x:Key="SwatchBorderBrush" Color="#40000000" />
+    <SolidColorBrush x:Key="SwatchSelectedBorderBrush" Color="#FF182D32" />
+    <SolidColorBrush x:Key="SizeLabelBackgroundBrush" Color="#F2FFFFFF" />
+    <SolidColorBrush x:Key="SizeLabelForegroundBrush" Color="#FF182D32" />
+    <SolidColorBrush x:Key="EditorWorkspaceBrush" Color="#FFDDE6E7" />
+    <SolidColorBrush x:Key="StatusErrorBrush" Color="#FFAD3237" />
+
+    <SolidColorBrush x:Key="WindowSurfaceBrush" Color="#FFF1F5F4" />
+
+    <!-- Native Fluent context menus and their nested flyouts use these brush keys. -->
+    <SolidColorBrush x:Key="ContextMenuBackground" Color="{StaticResource PanelBackgroundColor}" />
+    <SolidColorBrush x:Key="ContextMenuForeground" Color="{StaticResource PanelForegroundColor}" />
+    <SolidColorBrush x:Key="ContextMenuBorderBrush" Color="{StaticResource PanelBorderColor}" />
+    <SolidColorBrush x:Key="FlyoutBackground" Color="{StaticResource PanelBackgroundColor}" />
+    <SolidColorBrush x:Key="FlyoutBorderBrush" Color="{StaticResource PanelBorderColor}" />
+    <SolidColorBrush x:Key="MenuBarItemBackgroundSelected" Color="{StaticResource ButtonHoverColor}" />
+    <SolidColorBrush x:Key="MenuBarItemBorderBrush" Color="{StaticResource PanelSeparatorColor}" />
+</ResourceDictionary>

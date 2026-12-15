@@ -1,0 +1,29 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--  Capture overlay  -->
+    <SolidColorBrush x:Key="OverlayDimBrush" Color="#8C000000" />
+    <SolidColorBrush x:Key="SelectionBorderBrush" Color="#FF5CE1CD" />
+    <SolidColorBrush x:Key="SelectionLightBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="SelectionDarkBrush" Color="#FF000000" />
+    <SolidColorBrush x:Key="OverlayFallbackBackgroundBrush" Color="#FF000000" />
+
+    <!--  Panel colors that follow the theme are in Theme.Dark.xaml and Theme.Light.xaml.  -->
+    <Color x:Key="PanelShadowColor">#FF000000</Color>
+
+    <!--  Pixel magnifier (loupe)  -->
+    <SolidColorBrush x:Key="LoupeBorderBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="LoupeGridBrush" Color="#40000000" />
+    <SolidColorBrush x:Key="LoupeCenterOuterBrush" Color="#FF000000" />
+    <SolidColorBrush x:Key="LoupeCenterInnerBrush" Color="#FFFFFFFF" />
+
+    <!--  Color window: thumbs on the color area and bars, the checkerboard behind translucent colors  -->
+    <SolidColorBrush x:Key="ColorThumbOuterBrush" Color="#CC000000" />
+    <SolidColorBrush x:Key="ColorThumbInnerBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="ColorControlBorderBrush" Color="#59808080" />
+    <SolidColorBrush x:Key="CheckerLightBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="CheckerDarkBrush" Color="#FFCCCCCC" />
+
+    <!--  Forms: invalid input  -->
+    <SolidColorBrush x:Key="InvalidInputBrush" Color="#FFDC2626" />
+
+</ResourceDictionary>

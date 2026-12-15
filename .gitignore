@@ -1,0 +1,34 @@
+# Build output
+bin/
+obj/
+publish/
+artifacts/
+*.binlog
+
+# Visual Studio, Rider and VS Code
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+*.userprefs
+
+# Test results and coverage
+TestResults/
+*.trx
+coverage*.xml
+coverage*.json
+
+# Logs
+*.log
+
+# Local backups made while editing
+backups/
+
+# Claude Code: personal settings, and a skill copied from elsewhere that is not ours to publish
+.claude/settings.local.json
+.claude/skills/dotnet-wpf-modern/
+
+# Windows
+Thumbs.db
+Desktop.ini

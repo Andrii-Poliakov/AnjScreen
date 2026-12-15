@@ -1,0 +1,803 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:AnjScreen.Controls">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Colors.xaml" />
+        <ResourceDictionary Source="Sizes.xaml" />
+        <ResourceDictionary Source="Icons.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <controls:RgbColorToBrushConverter x:Key="RgbColorToBrush" />
+    <controls:ArgbColorToBrushConverter x:Key="ArgbColorToBrush" />
+    <controls:EqualsConverter x:Key="EqualsConverter" />
+    <controls:NullToCollapsedConverter x:Key="NullToCollapsed" />
+    <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+    <controls:InverseBoolToVisibilityConverter x:Key="InverseBoolToVisibility" />
+    <controls:ResourceKeyConverter x:Key="ResourceKeyToResource" />
+
+    <Style x:Key="PanelTabHeaderStyle" TargetType="TabItem">
+        <Setter Property="Foreground" Value="{DynamicResource PanelForegroundBrush}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TabItem">
+                    <Border x:Name="HeaderBorder" Margin="0,0,4,0" Padding="14,6" CornerRadius="5,5,0,0"
+                            BorderThickness="1" BorderBrush="{DynamicResource PanelBorderBrush}"
+                            Background="{DynamicResource WindowSurfaceBrush}">
+                        <ContentPresenter x:Name="Caption" ContentSource="Header" RecognizesAccessKey="True"
+                                          TextElement.Foreground="{TemplateBinding Foreground}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="HeaderBorder" Property="Background" Value="{DynamicResource ButtonHoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="HeaderBorder" Property="Background" Value="{DynamicResource ButtonCheckedBrush}" />
+                            <Setter TargetName="Caption" Property="TextElement.Foreground" Value="{DynamicResource ButtonCheckedForegroundBrush}" />
+                            <Setter TargetName="Caption" Property="TextElement.FontWeight" Value="SemiBold" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <ControlTemplate x:Key="PanelTabsTemplate" TargetType="TabControl">
+        <DockPanel KeyboardNavigation.TabNavigation="Local">
+            <TabPanel DockPanel.Dock="Top" IsItemsHost="True" KeyboardNavigation.TabIndex="1" />
+            <Border Background="{DynamicResource PanelBackgroundBrush}" BorderBrush="{DynamicResource PanelBorderBrush}"
+                    BorderThickness="1" CornerRadius="0,6,6,6" Padding="10,4,10,8">
+                <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent"
+                                  KeyboardNavigation.TabIndex="2" />
+            </Border>
+        </DockPanel>
+    </ControlTemplate>
+    <Style x:Key="PanelTabsStyle" TargetType="TabControl">
+        <Setter Property="ItemContainerStyle" Value="{StaticResource PanelTabHeaderStyle}" />
+        <Setter Property="Template" Value="{StaticResource PanelTabsTemplate}" />
+    </Style>
+
+    <Style x:Key="SurfaceCardStyle" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource PanelBackgroundBrush}" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource PanelForegroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource PanelBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{StaticResource PanelCornerRadius}" />
+        <Setter Property="Padding" Value="{StaticResource CardPadding}" />
+    </Style>
+
+    <Style x:Key="TrayGlyphStyle" TargetType="Path">
+        <Setter Property="Width" Value="16" />
+        <Setter Property="Height" Value="16" />
+        <Setter Property="Stretch" Value="Uniform" />
+        <Setter Property="StrokeThickness" Value="1.6" />
+        <Setter Property="Stroke" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=MenuItem}}" />
+        <Setter Property="StrokeLineJoin" Value="Round" />
+    </Style>
+
+    <!--  Floating panel (tool bar, action bar)  -->
+    <Style x:Key="PanelBorderStyle" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource PanelBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource PanelBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{StaticResource PanelCornerRadius}" />
+        <Setter Property="Padding" Value="{StaticResource PanelPadding}" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource PanelForegroundBrush}" />
+        <Setter Property="Effect">
+            <Setter.Value>
+                <DropShadowEffect
+                    BlurRadius="{StaticResource PanelShadowBlur}"
+                    Opacity="{StaticResource PanelShadowOpacity}"
+                    ShadowDepth="2"
+                    Color="{StaticResource PanelShadowColor}" />
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="PanelSeparatorStyle" TargetType="Rectangle">
+        <Setter Property="Fill" Value="{DynamicResource PanelSeparatorBrush}" />
+        <Setter Property="Margin" Value="{StaticResource SeparatorMargin}" />
+        <Setter Property="MinWidth" Value="1" />
+        <Setter Property="MinHeight" Value="1" />
+    </Style>
+
+    <!--  Icon: the button's Tag holds a Geometry from Icons.xaml  -->
+    <ControlTemplate x:Key="PanelButtonTemplate" TargetType="ButtonBase">
+        <Border
+            x:Name="Chrome"
+            Width="{StaticResource ToolButtonSize}"
+            Height="{StaticResource ToolButtonSize}"
+            Background="Transparent"
+            CornerRadius="{StaticResource ButtonCornerRadius}">
+            <Viewbox Width="{StaticResource IconSize}" Height="{StaticResource IconSize}">
+                <Path
+                    x:Name="Glyph"
+                    Width="24"
+                    Height="24"
+                    Data="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
+                    Stretch="None"
+                    Stroke="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}"
+                    StrokeEndLineCap="Round"
+                    StrokeLineJoin="Round"
+                    StrokeStartLineCap="Round"
+                    StrokeThickness="{StaticResource IconStrokeThickness}" />
+            </Viewbox>
+        </Border>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource ButtonHoverBrush}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource ButtonPressedBrush}" />
+            </Trigger>
+            <Trigger Property="ToggleButton.IsChecked" Value="True">
+                <Setter TargetName="Glyph" Property="StrokeThickness" Value="{StaticResource SelectedIconStrokeThickness}" />
+                <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource ButtonCheckedBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource ButtonCheckedForegroundBrush}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Foreground" Value="{DynamicResource ButtonDisabledForegroundBrush}" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <Style x:Key="PanelButtonStyle" TargetType="Button">
+        <Setter Property="Foreground" Value="{DynamicResource PanelForegroundBrush}" />
+        <Setter Property="Margin" Value="{StaticResource ButtonMargin}" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="AutomationProperties.Name" Value="{Binding ToolTip, RelativeSource={RelativeSource Self}}" />
+        <Setter Property="Template" Value="{StaticResource PanelButtonTemplate}" />
+    </Style>
+
+    <!--  Tool buttons: IsChecked is driven one-way from the view model; clicking runs the command.  -->
+    <Style x:Key="PanelToolButtonStyle" TargetType="ToggleButton">
+        <Setter Property="Foreground" Value="{DynamicResource PanelForegroundBrush}" />
+        <Setter Property="Margin" Value="{StaticResource ButtonMargin}" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="AutomationProperties.Name" Value="{Binding ToolTip, RelativeSource={RelativeSource Self}}" />
+        <Setter Property="Template" Value="{StaticResource PanelButtonTemplate}" />
+    </Style>
+
+    <!--  Color swatch: DataContext is a SwatchViewModel  -->
+    <Style x:Key="SwatchButtonStyle" TargetType="Button">
+        <Setter Property="Margin" Value="{StaticResource ButtonMargin}" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border
+                        x:Name="Chrome"
+                        Width="{StaticResource ToolButtonSize}"
+                        Height="{StaticResource ToolButtonSize}"
+                        Background="Transparent"
+                        CornerRadius="{StaticResource ButtonCornerRadius}">
+                        <Ellipse
+                            x:Name="Dot"
+                            Width="{StaticResource SwatchSize}"
+                            Height="{StaticResource SwatchSize}"
+                            Fill="{Binding Color, Converter={StaticResource RgbColorToBrush}}"
+                            Stroke="{DynamicResource SwatchBorderBrush}"
+                            StrokeThickness="1" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource ButtonHoverBrush}" />
+                        </Trigger>
+                        <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                            <Setter TargetName="Dot" Property="Stroke" Value="{DynamicResource SwatchSelectedBorderBrush}" />
+                            <Setter TargetName="Dot" Property="StrokeThickness" Value="3" />
+                        </DataTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  Thickness preset: DataContext is a ThicknessOptionViewModel; shows a dot of that size  -->
+    <Style x:Key="ThicknessButtonStyle" TargetType="ToggleButton">
+        <Setter Property="Foreground" Value="{DynamicResource PanelForegroundBrush}" />
+        <Setter Property="Margin" Value="{StaticResource ButtonMargin}" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Border
+                        x:Name="Chrome"
+                        Width="{StaticResource ToolButtonSize}"
+                        Height="{StaticResource ToolButtonSize}"
+                        Background="Transparent"
+                        CornerRadius="{StaticResource ButtonCornerRadius}">
+                        <Ellipse
+                            Width="{Binding DotSize}"
+                            Height="{Binding DotSize}"
+                            Fill="{TemplateBinding Foreground}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource ButtonHoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource ButtonCheckedBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource ButtonCheckedForegroundBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  Font size preset: DataContext is a FontSizeOptionViewModel; shows an "A" of that size  -->
+    <Style x:Key="FontSizeButtonStyle" TargetType="ToggleButton">
+        <Setter Property="Foreground" Value="{DynamicResource PanelForegroundBrush}" />
+        <Setter Property="Margin" Value="{StaticResource ButtonMargin}" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Border
+                        x:Name="Chrome"
+                        Width="{StaticResource ToolButtonSize}"
+                        Height="{StaticResource ToolButtonSize}"
+                        Background="Transparent"
+                        CornerRadius="{StaticResource ButtonCornerRadius}">
+                        <TextBlock
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            FontSize="{Binding GlyphSize}"
+                            FontWeight="SemiBold"
+                            Foreground="{TemplateBinding Foreground}"
+                            Text="A" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource ButtonHoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource ButtonCheckedBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource ButtonCheckedForegroundBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--
+        In-place text box for typing a text annotation. Bare on purpose (no Fluent chrome): it must lay out
+        the text exactly like the finished annotation. Font, color and padding are set by AnnotationCanvas.
+    -->
+    <Style x:Key="InlineTextEditorStyle" TargetType="TextBox">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="AcceptsReturn" Value="True" />
+        <Setter Property="AcceptsTab" Value="False" />
+        <Setter Property="FontFamily" Value="Segoe UI" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="HorizontalScrollBarVisibility" Value="Hidden" />
+        <Setter Property="VerticalScrollBarVisibility" Value="Hidden" />
+        <Setter Property="AutomationProperties.Name" Value="Annotation text" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBox">
+                    <ScrollViewer
+                        x:Name="PART_ContentHost"
+                        Padding="{TemplateBinding Padding}"
+                        Background="Transparent"
+                        Focusable="False"
+                        HorizontalScrollBarVisibility="Hidden"
+                        Style="{x:Null}"
+                        VerticalScrollBarVisibility="Hidden" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  ===== Editor layers panel (same colors as the toolbars) =====  -->
+
+    <Style x:Key="PanelHeaderTextStyle" TargetType="TextBlock">
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource PanelForegroundBrush}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style x:Key="PanelHintTextStyle" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource PanelSecondaryForegroundBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="Margin" Value="{StaticResource LayerHeaderPadding}" />
+    </Style>
+
+    <!--  Eye toggle: checked = visible  -->
+    <Style x:Key="VisibilityToggleStyle" TargetType="ToggleButton">
+        <Setter Property="Foreground" Value="{DynamicResource PanelForegroundBrush}" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="ToolTip" Value="Show or hide" />
+        <Setter Property="AutomationProperties.Name" Value="Visible" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Border
+                        x:Name="Chrome"
+                        Padding="3"
+                        Background="Transparent"
+                        CornerRadius="{StaticResource ButtonCornerRadius}">
+                        <Viewbox Width="{StaticResource LayerRowIconSize}" Height="{StaticResource LayerRowIconSize}">
+                            <Path
+                                x:Name="Glyph"
+                                Width="24"
+                                Height="24"
+                                Data="{StaticResource IconEyeOff}"
+                                Stretch="None"
+                                Stroke="{DynamicResource PanelSecondaryForegroundBrush}"
+                                StrokeEndLineCap="Round"
+                                StrokeLineJoin="Round"
+                                StrokeStartLineCap="Round"
+                                StrokeThickness="{StaticResource IconStrokeThickness}" />
+                        </Viewbox>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Glyph" Property="Data" Value="{StaticResource IconEye}" />
+                            <Setter TargetName="Glyph" Property="Stroke" Value="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource ButtonHoverBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="LayerListItemStyle" TargetType="ListBoxItem">
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Foreground" Value="{DynamicResource PanelForegroundBrush}" />
+        <Setter Property="Padding" Value="{StaticResource LayerRowPadding}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="AutomationProperties.Name" Value="{Binding Label}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListBoxItem">
+                    <Border
+                        x:Name="Chrome"
+                        Padding="{TemplateBinding Padding}"
+                        Background="Transparent"
+                        CornerRadius="{StaticResource ButtonCornerRadius}">
+                        <ContentPresenter />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource ButtonHoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource ButtonCheckedBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource ButtonCheckedForegroundBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="LayerListStyle" TargetType="ListBox">
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="ItemContainerStyle" Value="{StaticResource LayerListItemStyle}" />
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListBox">
+                    <ScrollViewer Background="{TemplateBinding Background}" Focusable="False">
+                        <ItemsPresenter />
+                    </ScrollViewer>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="LayerIconStyle" TargetType="Path">
+        <Setter Property="Width" Value="24" />
+        <Setter Property="Height" Value="24" />
+        <Setter Property="Stretch" Value="None" />
+        <Setter Property="StrokeThickness" Value="{StaticResource IconStrokeThickness}" />
+        <Setter Property="StrokeLineJoin" Value="Round" />
+        <Setter Property="StrokeStartLineCap" Value="Round" />
+        <Setter Property="StrokeEndLineCap" Value="Round" />
+    </Style>
+
+    <Style
+        x:Key="LayerIconHaloStyle"
+        BasedOn="{StaticResource LayerIconStyle}"
+        TargetType="Path">
+        <Setter Property="StrokeThickness" Value="{StaticResource LayerIconHaloThickness}" />
+        <Setter Property="Stroke" Value="{DynamicResource SwatchBorderBrush}" />
+    </Style>
+
+    <!--  ===== History window: a wrapping grid of thumbnails =====  -->
+
+    <Style
+        x:Key="HistoryGridStyle"
+        BasedOn="{StaticResource {x:Type ListBox}}"
+        TargetType="ListBox">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+        <Setter Property="ItemsPanel">
+            <Setter.Value>
+                <ItemsPanelTemplate>
+                    <WrapPanel Orientation="Horizontal" />
+                </ItemsPanelTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style
+        x:Key="HistoryTileStyle"
+        BasedOn="{StaticResource {x:Type ListBoxItem}}"
+        TargetType="ListBoxItem">
+        <Setter Property="Margin" Value="{StaticResource HistoryTileMargin}" />
+        <Setter Property="Padding" Value="{StaticResource HistoryTilePadding}" />
+        <Setter Property="VerticalContentAlignment" Value="Top" />
+        <Setter Property="AutomationProperties.Name" Value="{Binding Title}" />
+    </Style>
+
+    <Style x:Key="RecentThumbnailFrameStyle" TargetType="Border">
+        <Setter Property="Width" Value="{StaticResource RecentThumbnailWidth}" />
+        <Setter Property="Height" Value="{StaticResource RecentThumbnailHeight}" />
+        <Setter Property="Background" Value="{DynamicResource EditorWorkspaceBrush}" />
+        <Setter Property="CornerRadius" Value="{StaticResource ButtonCornerRadius}" />
+        <Setter Property="Margin" Value="{StaticResource RecentThumbnailMargin}" />
+        <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+
+    <Style x:Key="HistoryThumbnailFrameStyle" TargetType="Border">
+        <Setter Property="Height" Value="{StaticResource HistoryThumbnailHeight}" />
+        <Setter Property="Background" Value="{DynamicResource EditorWorkspaceBrush}" />
+        <Setter Property="CornerRadius" Value="{StaticResource ButtonCornerRadius}" />
+        <Setter Property="Margin" Value="{StaticResource HistoryThumbnailMargin}" />
+        <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+
+    <Style x:Key="SizeLabelStyle" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource SizeLabelBackgroundBrush}" />
+        <Setter Property="CornerRadius" Value="{StaticResource SizeLabelCornerRadius}" />
+        <Setter Property="Padding" Value="{StaticResource SizeLabelPadding}" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource SizeLabelForegroundBrush}" />
+        <Setter Property="TextElement.FontSize" Value="{StaticResource SizeLabelFontSize}" />
+    </Style>
+
+    <!--  ===== Ordinary windows (Settings, color window): Fluent controls with a few additions =====  -->
+
+    <Style x:Key="FormCaptionStyle" TargetType="TextBlock">
+        <Setter Property="Margin" Value="0,0,0,4" />
+        <Setter Property="Foreground" Value="{DynamicResource PanelSecondaryForegroundBrush}" />
+    </Style>
+
+    <Style x:Key="FormSectionHeaderStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Margin" Value="0,0,0,10" />
+    </Style>
+
+    <Style x:Key="FormLabelStyle" TargetType="TextBlock">
+        <Setter Property="Width" Value="{StaticResource FormLabelWidth}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <Style x:Key="FormHintStyle" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource PanelSecondaryForegroundBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="Margin" Value="0,4,0,0" />
+    </Style>
+
+    <Style x:Key="FormErrorStyle" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource StatusErrorBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style x:Key="FormRowStyle" TargetType="DockPanel">
+        <Setter Property="Margin" Value="{StaticResource FormRowMargin}" />
+        <Setter Property="LastChildFill" Value="True" />
+    </Style>
+
+    <Style
+        x:Key="DialogButtonStyle"
+        BasedOn="{StaticResource {x:Type Button}}"
+        TargetType="Button">
+        <Setter Property="MinWidth" Value="{StaticResource DialogButtonWidth}" />
+        <Setter Property="Margin" Value="{StaticResource InlineGap}" />
+    </Style>
+
+    <Style
+        x:Key="InlineButtonStyle"
+        BasedOn="{StaticResource {x:Type Button}}"
+        TargetType="Button">
+        <Setter Property="Margin" Value="{StaticResource InlineGap}" />
+    </Style>
+
+    <Style x:Key="PrimaryDialogButtonStyle" TargetType="Button" BasedOn="{StaticResource DialogButtonStyle}">
+        <Setter Property="Background" Value="{DynamicResource ButtonCheckedBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource ButtonCheckedForegroundBrush}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <!--  Text box whose Tag (bool) marks invalid input with a red border  -->
+    <Style
+        x:Key="ValidatedTextBoxStyle"
+        BasedOn="{StaticResource {x:Type TextBox}}"
+        TargetType="TextBox">
+        <Style.Triggers>
+            <Trigger Property="Tag" Value="True">
+                <Setter Property="BorderBrush" Value="{StaticResource InvalidInputBrush}" />
+                <Setter Property="BorderThickness" Value="2" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style
+        x:Key="ChannelBoxStyle"
+        BasedOn="{StaticResource ValidatedTextBoxStyle}"
+        TargetType="TextBox">
+        <Setter Property="Width" Value="{StaticResource ChannelBoxWidth}" />
+        <Setter Property="Margin" Value="8,0,0,8" />
+        <Setter Property="HorizontalContentAlignment" Value="Right" />
+    </Style>
+
+    <Style x:Key="ChannelLabelStyle" TargetType="TextBlock">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Margin" Value="0,0,8,8" />
+    </Style>
+
+    <Style
+        x:Key="ChannelSliderStyle"
+        BasedOn="{StaticResource {x:Type Slider}}"
+        TargetType="Slider">
+        <Setter Property="Minimum" Value="0" />
+        <Setter Property="Maximum" Value="255" />
+        <Setter Property="SmallChange" Value="1" />
+        <Setter Property="LargeChange" Value="16" />
+        <Setter Property="TickFrequency" Value="1" />
+        <Setter Property="IsSnapToTickEnabled" Value="True" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="0,0,0,8" />
+    </Style>
+
+    <Style x:Key="ColorPreviewStyle" TargetType="Border">
+        <Setter Property="Width" Value="{StaticResource ColorSwatchPreviewWidth}" />
+        <Setter Property="Height" Value="{StaticResource ColorSwatchPreviewHeight}" />
+        <Setter Property="CornerRadius" Value="{StaticResource ButtonCornerRadius}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource {x:Static SystemColors.ControlDarkBrushKey}}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+
+    <Style
+        x:Key="SmallColorPreviewStyle"
+        BasedOn="{StaticResource ColorPreviewStyle}"
+        TargetType="Border">
+        <Setter Property="Width" Value="{StaticResource SmallColorPreviewWidth}" />
+        <Setter Property="Height" Value="{StaticResource SmallColorPreviewHeight}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!--  Preset color in ordinary windows: DataContext is an RgbColor; Command/CommandParameter set by the user  -->
+    <Style x:Key="FormSwatchButtonStyle" TargetType="Button">
+        <Setter Property="Margin" Value="0,0,6,6" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border
+                        x:Name="Chrome"
+                        Width="26"
+                        Height="26"
+                        BorderBrush="Transparent"
+                        BorderThickness="2"
+                        CornerRadius="13">
+                        <Ellipse
+                            Margin="2"
+                            Fill="{Binding Converter={StaticResource RgbColorToBrush}}"
+                            Stroke="{DynamicResource {x:Static SystemColors.ControlDarkBrushKey}}"
+                            StrokeThickness="1" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource ButtonCheckedBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource ButtonCheckedBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  A copy button in the color window: shows the format name and the exact text it copies  -->
+    <Style
+        x:Key="CopyFormatButtonStyle"
+        BasedOn="{StaticResource {x:Type Button}}"
+        TargetType="Button">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="Margin" Value="0,0,0,6" />
+    </Style>
+
+    <!--  ===== Color window =====  -->
+
+    <!--  Checkerboard shown behind translucent colors  -->
+    <DrawingBrush
+        x:Key="CheckerboardBrush"
+        TileMode="Tile"
+        Viewport="{StaticResource CheckerboardViewport}"
+        ViewportUnits="Absolute">
+        <DrawingBrush.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="{StaticResource CheckerLightBrush}" Geometry="M0,0 H2 V2 H0 Z" />
+                <GeometryDrawing Brush="{StaticResource CheckerDarkBrush}" Geometry="M0,0 H1 V1 H0 Z M1,1 H2 V2 H1 Z" />
+            </DrawingGroup>
+        </DrawingBrush.Drawing>
+    </DrawingBrush>
+
+    <!--  A color chip (history, favorites, shades): DataContext is an ArgbColor; the tooltip shows its HEX  -->
+    <Style x:Key="ColorChipBaseStyle" TargetType="Button">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="ToolTip" Value="{Binding}" />
+        <Setter Property="AutomationProperties.Name" Value="{Binding}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border
+                        x:Name="Chrome"
+                        BorderBrush="Transparent"
+                        BorderThickness="2"
+                        CornerRadius="{StaticResource ButtonCornerRadius}">
+                        <Border Background="{StaticResource CheckerboardBrush}">
+                            <Border
+                                Background="{Binding Converter={StaticResource ArgbColorToBrush}}"
+                                BorderBrush="{StaticResource ColorControlBorderBrush}"
+                                BorderThickness="1" />
+                        </Border>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource ButtonCheckedBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource ButtonCheckedBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style
+        x:Key="ColorChipButtonStyle"
+        BasedOn="{StaticResource ColorChipBaseStyle}"
+        TargetType="Button">
+        <Setter Property="Width" Value="{StaticResource ColorChipSize}" />
+        <Setter Property="Height" Value="{StaticResource ColorChipSize}" />
+        <Setter Property="Margin" Value="{StaticResource ColorChipMargin}" />
+    </Style>
+
+    <Style
+        x:Key="ShadeChipButtonStyle"
+        BasedOn="{StaticResource ColorChipBaseStyle}"
+        TargetType="Button">
+        <Setter Property="Height" Value="{StaticResource ShadeChipHeight}" />
+    </Style>
+
+    <!--  Original / edited color preview with a checkerboard behind it  -->
+    <Style
+        x:Key="AlphaPreviewStyle"
+        BasedOn="{StaticResource ColorPreviewStyle}"
+        TargetType="Border">
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="Background" Value="{StaticResource CheckerboardBrush}" />
+        <Setter Property="Padding" Value="0" />
+    </Style>
+
+    <!--  One row of the named colors list: DataContext is a NamedColor  -->
+    <Style x:Key="NamedColorItemStyle" TargetType="Button">
+        <Setter Property="Foreground" Value="{DynamicResource PanelForegroundBrush}" />
+        <Setter Property="ToolTip" Value="{Binding Hex}" />
+        <Setter Property="AutomationProperties.HelpText" Value="{Binding Hex}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border
+                        x:Name="Chrome"
+                        Padding="6,3"
+                        Background="Transparent"
+                        CornerRadius="{StaticResource ButtonCornerRadius}">
+                        <DockPanel>
+                            <Border
+                                Width="{StaticResource ColorChipSize}"
+                                Height="{StaticResource ColorChipSize}"
+                                Background="{Binding Color, Converter={StaticResource RgbColorToBrush}}"
+                                BorderBrush="{StaticResource ColorControlBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="3" />
+                            <TextBlock
+                                Margin="{StaticResource InlineGap}"
+                                VerticalAlignment="Center"
+                                Foreground="{TemplateBinding Foreground}"
+                                Text="{Binding Name}" />
+                        </DockPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource ButtonHoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource ButtonHoverBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  Copy buttons in two columns: format name above the exact text  -->
+    <Style
+        x:Key="CopyFormatTileStyle"
+        BasedOn="{StaticResource {x:Type Button}}"
+        TargetType="Button">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="Margin" Value="0,0,6,6" />
+        <Setter Property="Padding" Value="12,6" />
+    </Style>
+
+    <Style x:Key="ColorRowLabelStyle" TargetType="TextBlock">
+        <Setter Property="Width" Value="{StaticResource ColorRowLabelWidth}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Opacity" Value="0.75" />
+        <Setter Property="Margin" Value="0,0,0,8" />
+    </Style>
+
+    <Style
+        x:Key="FormHintInlineStyle"
+        BasedOn="{StaticResource FormHintStyle}"
+        TargetType="TextBlock">
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style
+        x:Key="ColorTileCaptionStyle"
+        BasedOn="{StaticResource FormCaptionStyle}"
+        TargetType="TextBlock">
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <Style x:Key="ColorFieldLabelStyle" TargetType="TextBlock">
+        <Setter Property="Width" Value="{StaticResource ColorFieldLabelWidth}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="0,0,0,8" />
+    </Style>
+
+    <Style
+        x:Key="ColorFieldBoxStyle"
+        BasedOn="{StaticResource ValidatedTextBoxStyle}"
+        TargetType="TextBox">
+        <Setter Property="Width" Value="{StaticResource ColorFieldBoxWidth}" />
+        <Setter Property="Margin" Value="4,0,10,8" />
+        <Setter Property="HorizontalContentAlignment" Value="Right" />
+    </Style>
+</ResourceDictionary>

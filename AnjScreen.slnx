@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="AnjScreen.Tests/AnjScreen.Tests.csproj" />
+  <Project Path="AnjScreen/AnjScreen.csproj" />
+</Solution>

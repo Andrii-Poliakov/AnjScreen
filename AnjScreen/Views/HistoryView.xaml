@@ -1,0 +1,81 @@
+<Window x:Class="AnjScreen.Views.HistoryView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:AnjScreen.ViewModels"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=vm:HistoryViewModel}"
+        x:Name="Root"
+        Title="History — AnjScreen" Background="{DynamicResource WindowSurfaceBrush}" Foreground="{DynamicResource PanelForegroundBrush}" FontSize="{StaticResource DialogBodyFontSize}"
+        Width="{StaticResource HistoryWindowWidth}" Height="{StaticResource HistoryWindowHeight}"
+        MinWidth="{StaticResource HistoryWindowMinWidth}" MinHeight="{StaticResource HistoryWindowMinHeight}"
+        WindowStartupLocation="CenterScreen" Icon="/AnjScreen;component/Resources/AppIcon.ico">
+
+    <Window.InputBindings>
+        <KeyBinding Key="Enter" Command="{Binding OpenCommand}" CommandParameter="{Binding SelectedItem}" />
+        <KeyBinding Key="Delete" Command="{Binding DeleteCommand}" CommandParameter="{Binding SelectedItem}" />
+        <KeyBinding Gesture="Ctrl+C" Command="{Binding CopyCommand}" CommandParameter="{Binding SelectedItem}" />
+        <KeyBinding Key="F5" Command="{Binding RefreshCommand}" />
+    </Window.InputBindings>
+
+    <DockPanel Margin="{StaticResource WindowContentPadding}">
+        <!-- Header: count, folder and actions for the selected capture -->
+        <DockPanel DockPanel.Dock="Top" Margin="{StaticResource FormRowMargin}">
+            <Button DockPanel.Dock="Right" Content="_Refresh" Style="{StaticResource InlineButtonStyle}" Command="{Binding RefreshCommand}" ToolTip="Refresh captures (F5)" />
+            <StackPanel>
+                <TextBlock Text="{Binding CountText}" Style="{StaticResource FormSectionHeaderStyle}" Margin="0" />
+                <TextBlock TextTrimming="CharacterEllipsis" ToolTip="{Binding FolderText}">
+                    <Hyperlink Command="{Binding OpenFolderCommand}"><Run Text="{Binding FolderText, Mode=OneWay}" /></Hyperlink>
+                </TextBlock>
+            </StackPanel>
+        </DockPanel>
+        <WrapPanel DockPanel.Dock="Top" Margin="{StaticResource FormRowMargin}">
+            <Button Content="_Open" Style="{StaticResource InlineButtonStyle}" Command="{Binding OpenCommand}" CommandParameter="{Binding SelectedItem}" ToolTip="Open in the editor (Enter or double-click)" />
+            <Button Content="_Copy" Style="{StaticResource InlineButtonStyle}" Command="{Binding CopyCommand}" CommandParameter="{Binding SelectedItem}" ToolTip="Copy the image (Ctrl+C)" />
+            <Button Content="Show in _folder" Style="{StaticResource InlineButtonStyle}" Command="{Binding ShowInFolderCommand}" CommandParameter="{Binding SelectedItem}" />
+            <Button Content="_Delete" Style="{StaticResource InlineButtonStyle}" Command="{Binding DeleteCommand}" CommandParameter="{Binding SelectedItem}" ToolTip="Move to the Recycle Bin (Delete)" />
+        </WrapPanel>
+
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding StatusMessage}" TextWrapping="Wrap" Margin="{StaticResource FormTightRowMargin}" />
+
+        <Border Style="{StaticResource SurfaceCardStyle}" Padding="{StaticResource PanelPadding}">
+            <Grid>
+                <ListBox x:Name="Grid" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}"
+                         Style="{StaticResource HistoryGridStyle}" ItemContainerStyle="{StaticResource HistoryTileStyle}"
+                         AutomationProperties.Name="Captures">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:HistoryItemViewModel}">
+                            <StackPanel Width="{StaticResource HistoryThumbnailWidth}">
+                                <StackPanel.InputBindings>
+                                    <MouseBinding Gesture="LeftDoubleClick"
+                                                  Command="{Binding DataContext.OpenCommand, ElementName=Root}" CommandParameter="{Binding}" />
+                                </StackPanel.InputBindings>
+                                <StackPanel.ContextMenu>
+                                    <ContextMenu>
+                                        <MenuItem Header="_Open" Command="{Binding PlacementTarget.Tag.OpenCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding}" FontWeight="SemiBold" />
+                                        <MenuItem Header="_Copy" Command="{Binding PlacementTarget.Tag.CopyCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding}" />
+                                        <MenuItem Header="Show in _folder" Command="{Binding PlacementTarget.Tag.ShowInFolderCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding}" />
+                                        <Separator />
+                                        <MenuItem Header="_Delete" Command="{Binding PlacementTarget.Tag.DeleteCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding}" />
+                                    </ContextMenu>
+                                </StackPanel.ContextMenu>
+                                <StackPanel.Tag>
+                                    <Binding Path="DataContext" ElementName="Root" />
+                                </StackPanel.Tag>
+                                <Border Style="{StaticResource HistoryThumbnailFrameStyle}">
+                                    <Image Source="{Binding Thumbnail}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+                                </Border>
+                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding SizeText}" Style="{StaticResource FormHintStyle}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <TextBlock Style="{StaticResource FormHintStyle}" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"
+                           Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}"
+                           Text="No captures yet. Double-click the tray icon to capture a region." />
+            </Grid>
+        </Border>
+    </DockPanel>
+</Window>

@@ -1,0 +1,108 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+    <sys:Double x:Key="ToolButtonSize">34</sys:Double>
+    <sys:Double x:Key="IconSize">18</sys:Double>
+    <sys:Double x:Key="IconStrokeThickness">1.7</sys:Double>
+    <sys:Double x:Key="SelectedIconStrokeThickness">2.4</sys:Double>
+    <sys:Double x:Key="SwatchSize">18</sys:Double>
+    <!--  Two tool buttons side by side, including their margins  -->
+    <sys:Double x:Key="VerticalToolbarWidth">72</sys:Double>
+    <sys:Double x:Key="VerticalSeparatorWidth">64</sys:Double>
+    <sys:Double x:Key="SelectionBorderThickness">1</sys:Double>
+    <sys:Double x:Key="SelectionHandleSize">7</sys:Double>
+    <sys:Double x:Key="PanelGap">8</sys:Double>
+    <sys:Double x:Key="SizeLabelFontSize">12</sys:Double>
+    <sys:Double x:Key="PanelShadowBlur">14</sys:Double>
+    <sys:Double x:Key="PanelShadowOpacity">0.26</sys:Double>
+    <sys:Double x:Key="EditorMinWidth">560</sys:Double>
+    <sys:Double x:Key="EditorMinHeight">520</sys:Double>
+    <!--  Room the editor needs around the image: tool strip + margins, and title/command/status bars + margins  -->
+    <sys:Double x:Key="EditorChromeWidth">380</sys:Double>
+    <sys:Double x:Key="RecentThumbnailWidth">128</sys:Double>
+    <sys:Double x:Key="RecentThumbnailHeight">72</sys:Double>
+    <Thickness x:Key="RecentThumbnailMargin">0,2,10,2</Thickness>
+    <sys:Double x:Key="HistoryWindowWidth">960</sys:Double>
+    <sys:Double x:Key="HistoryWindowHeight">640</sys:Double>
+    <sys:Double x:Key="HistoryWindowMinWidth">520</sys:Double>
+    <sys:Double x:Key="HistoryWindowMinHeight">360</sys:Double>
+    <sys:Double x:Key="HistoryThumbnailWidth">192</sys:Double>
+    <sys:Double x:Key="HistoryThumbnailHeight">120</sys:Double>
+    <Thickness x:Key="HistoryTileMargin">4</Thickness>
+    <Thickness x:Key="HistoryTilePadding">8</Thickness>
+    <Thickness x:Key="HistoryThumbnailMargin">0,0,0,6</Thickness>
+    <sys:Double x:Key="ToastWindowWidth">460</sys:Double>
+    <sys:Double x:Key="ToastMargin">16</sys:Double>
+    <sys:Double x:Key="LayersPanelWidth">210</sys:Double>
+    <sys:Double x:Key="LayerRowIconSize">16</sys:Double>
+    <sys:Double x:Key="LayerIconHaloThickness">4.5</sys:Double>
+    <sys:Double x:Key="ZoomTextWidth">48</sys:Double>
+    <sys:Double x:Key="EditorChromeHeight">170</sys:Double>
+
+    <!--  Pixel magnifier: 11 x 11 source pixels, each drawn as a square of this many DIPs  -->
+    <sys:Double x:Key="LoupeCellSize">10</sys:Double>
+    <sys:Double x:Key="LoupeFooterHeight">28</sys:Double>
+    <sys:Double x:Key="LoupeOffset">22</sys:Double>
+    <sys:Double x:Key="LoupeFontSize">12</sys:Double>
+    <!--  Color window and dialog  -->
+    <sys:Double x:Key="ColorSwatchPreviewWidth">72</sys:Double>
+    <sys:Double x:Key="ColorSwatchPreviewHeight">48</sys:Double>
+    <sys:Double x:Key="ChannelBoxWidth">56</sys:Double>
+    <sys:Double x:Key="HexBoxWidth">110</sys:Double>
+    <sys:Double x:Key="ColorWindowContentWidth">670</sys:Double>
+    <sys:Double x:Key="ColorAreaWidth">240</sys:Double>
+    <sys:Double x:Key="ColorAreaHeight">170</sys:Double>
+    <sys:Double x:Key="ColorBarHeight">14</sys:Double>
+    <sys:Double x:Key="ColorThumbRadius">6</sys:Double>
+    <sys:Double x:Key="ColorFieldBoxWidth">50</sys:Double>
+    <sys:Double x:Key="ColorFieldLabelWidth">14</sys:Double>
+    <sys:Double x:Key="ColorRowLabelWidth">42</sys:Double>
+    <sys:Double x:Key="ColorChipSize">22</sys:Double>
+    <sys:Double x:Key="ShadeChipHeight">28</sys:Double>
+    <sys:Double x:Key="ColorLibraryLabelWidth">72</sys:Double>
+    <sys:Double x:Key="ColorTabContentHeight">240</sys:Double>
+    <Rect x:Key="CheckerboardViewport">0,0,10,10</Rect>
+    <Thickness x:Key="ColorAreaGap">0,10,0,0</Thickness>
+    <Thickness x:Key="ColorChipMargin">0,0,4,4</Thickness>
+    <Thickness x:Key="FavoriteChipMargin">0,2,4,2</Thickness>
+    <Thickness x:Key="ColorTabContentPadding">0,10,0,0</Thickness>
+    <Thickness x:Key="ColorEditorColumnGap">20,0,0,0</Thickness>
+    <sys:Double x:Key="CopyFormatNameWidth">116</sys:Double>
+    <sys:Double x:Key="FormatExampleWidth">200</sys:Double>
+    <sys:Double x:Key="FormLabelWidth">150</sys:Double>
+    <sys:Double x:Key="DialogButtonWidth">96</sys:Double>
+    <sys:Double x:Key="SettingsWindowWidth">780</sys:Double>
+    <sys:Double x:Key="SettingsMinWidth">660</sys:Double>
+    <sys:Double x:Key="SettingsMinHeight">420</sys:Double>
+    <sys:Double x:Key="DialogBodyFontSize">14</sys:Double>
+    <sys:Double x:Key="SettingsWindowHeight">560</sys:Double>
+    <sys:Double x:Key="FormComboMinWidth">220</sys:Double>
+    <sys:Double x:Key="ValueLabelWidth">48</sys:Double>
+    <sys:Double x:Key="SmallColorPreviewWidth">32</sys:Double>
+    <sys:Double x:Key="SmallColorPreviewHeight">26</sys:Double>
+
+    <CornerRadius x:Key="PanelCornerRadius">10</CornerRadius>
+    <CornerRadius x:Key="ButtonCornerRadius">5</CornerRadius>
+    <CornerRadius x:Key="SizeLabelCornerRadius">3</CornerRadius>
+    <Thickness x:Key="PanelPadding">5</Thickness>
+    <Thickness x:Key="ButtonMargin">1</Thickness>
+    <Thickness x:Key="SizeLabelPadding">6,2</Thickness>
+    <Thickness x:Key="SeparatorMargin">4</Thickness>
+    <Thickness x:Key="StatusBarPadding">10,4</Thickness>
+    <Thickness x:Key="LayerRowPadding">6,5</Thickness>
+    <Thickness x:Key="LayerHeaderPadding">8,4,4,4</Thickness>
+    <Thickness x:Key="LayerIconMargin">4,0,8,0</Thickness>
+    <Thickness x:Key="WindowContentPadding">20</Thickness>
+    <Thickness x:Key="FormRowMargin">0,0,0,12</Thickness>
+    <Thickness x:Key="FormSectionMargin">0,0,0,20</Thickness>
+    <Thickness x:Key="InlineGap">8,0,0,0</Thickness>
+    <Thickness x:Key="DialogButtonsMargin">0,16,0,0</Thickness>
+    <Thickness x:Key="FormTightRowMargin">0,0,0,4</Thickness>
+    <!--  Error under a shortcut box: lines up with the box, past the label column (FormLabelWidth)  -->
+    <Thickness x:Key="HotkeyErrorMargin">150,4,0,0</Thickness>
+
+    <Thickness x:Key="CardPadding">14</Thickness>
+    <Thickness x:Key="FieldGroupPadding">0,8,0,0</Thickness>
+</ResourceDictionary>
